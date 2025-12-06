@@ -14,19 +14,24 @@ public class UsuariosService {
     @Autowired
     private IUsuariosRepository usuariosRepository;
 
-    public List<UsuariosModel> getallUsuarios(){
+    /**
+     * Obtiene todos los usuarios del sistema.
+     * 
+     * @return Lista de todos los usuarios
+     */
+    public List<UsuariosModel> getAllUsuarios() {
         return usuariosRepository.findAll();
     }
 
-    public Optional<UsuariosModel> getUsuarioById(Long id){
+    public Optional<UsuariosModel> getUsuarioById(Long id) {
         return usuariosRepository.findById(id);
     }
 
-    public UsuariosModel saveUsuario(UsuariosModel usuario){
+    public UsuariosModel saveUsuario(UsuariosModel usuario) {
         return usuariosRepository.save(usuario);
     }
 
-    public void deleteUsuario(Long id){
+    public void deleteUsuario(Long id) {
         usuariosRepository.deleteById(id);
     }
 

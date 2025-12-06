@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.Models.PropiedadesModel;
-import com.example.demo.Models.PropiedadesModel.TipoPropiedad;
+import com.example.demo.Models.enums.TipoPropiedad;
 import com.example.demo.Models.UsuariosModel;
 import com.example.demo.Repositories.IPropiedadesRepository;
 

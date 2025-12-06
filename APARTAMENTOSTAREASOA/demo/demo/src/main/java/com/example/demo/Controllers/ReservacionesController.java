@@ -19,39 +19,42 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.Models.ReservacionesModel;
-import com.example.demo.Models.ReservacionesModel.EstadoReserva;
+import com.example.demo.Models.enums.EstadoReserva;
 import com.example.demo.Services.ReservacionesService;
 
 @RestController
 @RequestMapping("/reservaciones")
 public class ReservacionesController {
-    @Autowired    
+    @Autowired
     private ReservacionesService reservacionesService;
 
-    //Metodo para obtener todas las reservaciones
+    // Metodo para obtener todas las reservaciones
     @GetMapping()
-    public List<ReservacionesModel> getAllReservaciones(){
+    public List<ReservacionesModel> getAllReservaciones() {
         return reservacionesService.getAllReservaciones();
     }
 
-    //Metodo para obtener reservacion por id
+    // Metodo para obtener reservacion por id
     @GetMapping("/{id}")
-    public ResponseEntity<ReservacionesModel> getReservacionById(@PathVariable Long id){
+    public ResponseEntity<ReservacionesModel> getReservacionById(@PathVariable Long id) {
         Optional<ReservacionesModel> reservacion = reservacionesService.getReservacionById(id);
         return reservacion.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    /* 
-    //Create reservacion
-    @PostMapping
-    public ReservacionesModel createReservacion(@RequestBody ReservacionesModel reservacion){
-        return reservacionesService.saveReservacion(reservacion);
-    }
-    */ 
+    /*
+     * //Create reservacion
+     * 
+     * @PostMapping
+     * public ReservacionesModel createReservacion(@RequestBody ReservacionesModel
+     * reservacion){
+     * return reservacionesService.saveReservacion(reservacion);
+     * }
+     */
 
-    //Metodo para actualizar reservacion
+    // Metodo para actualizar reservacion
     @PutMapping("/{id}")
-    public ResponseEntity<ReservacionesModel> updateReservacion(@PathVariable Long id, @RequestBody ReservacionesModel reservacion){
+    public ResponseEntity<ReservacionesModel> updateReservacion(@PathVariable Long id,
+            @RequestBody ReservacionesModel reservacion) {
         Optional<ReservacionesModel> existingReservacion = reservacionesService.getReservacionById(id);
 
         if (existingReservacion.isPresent()) {
@@ -63,7 +66,6 @@ public class ReservacionesController {
             reservacionToUpdate.setEstado(reservacion.getEstado());
             reservacionToUpdate.setNotas(reservacion.getNotas());
             reservacionToUpdate.setCodigoReserva(reservacion.getCodigoReserva());
-           
 
             ReservacionesModel updatedReservacion = reservacionesService.saveReservacion(reservacionToUpdate);
             return ResponseEntity.ok(updatedReservacion);
@@ -72,9 +74,9 @@ public class ReservacionesController {
         }
     }
 
-    //Delete reservacion
+    // Delete reservacion
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteReservacion(@PathVariable Long id){
+    public ResponseEntity<Void> deleteReservacion(@PathVariable Long id) {
         Optional<ReservacionesModel> existingReservacion = reservacionesService.getReservacionById(id);
 
         if (existingReservacion.isPresent()) {
@@ -84,16 +86,16 @@ public class ReservacionesController {
             return ResponseEntity.notFound().build();
         }
     }
-   
+
     // Endpoint para crear una nueva reserva con lógica de negocio
     @PostMapping
     public ResponseEntity<ReservacionesModel> crearReserva(@RequestBody ReservacionesModel reserva) {
-        
+
         try {
             ReservacionesModel nuevaReserva = reservacionesService.reservarApartamento(reserva);
-            
+
             return ResponseEntity.status(HttpStatus.CREATED).body(nuevaReserva);
-            
+
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
@@ -102,118 +104,120 @@ public class ReservacionesController {
     // Endpoint para cancelar una reserva
     @PutMapping("/{id}/cancelar")
     public ResponseEntity<ReservacionesModel> cancelarReserva(@PathVariable Long id) {
-        
+
         Optional<ReservacionesModel> reservaCancelada = reservacionesService.cancelarReserva(id);
-        
+
         return reservaCancelada.map(ResponseEntity::ok) // Devuelve 200 OK con el objeto cancelado
-                               .orElseGet(() -> ResponseEntity.notFound().build()); // Devuelve 404 Not Found
+                .orElseGet(() -> ResponseEntity.notFound().build()); // Devuelve 404 Not Found
     }
 
-    //Metodo para obtener reservas por usuario
+    // Metodo para obtener reservas por usuario
     @GetMapping("/usuario/{clienteId}")
     public ResponseEntity<List<ReservacionesModel>> getReservasByUsuario(@PathVariable Long clienteId) {
-        
+
         List<ReservacionesModel> reservas = reservacionesService.getReservasByUsuarioId(clienteId);
-        
+
         if (reservas.isEmpty()) {
             // Retorna 404 Not Found si el cliente no existe o no tiene reservas
             return ResponseEntity.notFound().build();
         }
-        
-        // Retorna 200 OK con la lista de reservas (que puede estar vacía si el cliente existe)
-        return ResponseEntity.ok(reservas); 
+
+        // Retorna 200 OK con la lista de reservas (que puede estar vacía si el cliente
+        // existe)
+        return ResponseEntity.ok(reservas);
     }
 
-    //Metodo para obtener reservas por fecha
-    //URL: GET http://localhost:10101/reservaciones/fecha?fecha=YYYY-MM-DD
+    // Metodo para obtener reservas por fecha
+    // URL: GET http://localhost:10101/reservaciones/fecha?fecha=YYYY-MM-DD
     @GetMapping("/fecha")
     public ResponseEntity<List<ReservacionesModel>> getReservasByFecha(@RequestParam LocalDate fecha) {
-        
+
         List<ReservacionesModel> reservas = reservacionesService.getReservasByFecha(fecha);
-        
-        return ResponseEntity.ok(reservas); 
+
+        return ResponseEntity.ok(reservas);
     }
 
-    //Metodo para obtener reservas por estado
-    //URL: GET http://localhost:10101/reservaciones/estado?estado=ESTADO
+    // Metodo para obtener reservas por estado
+    // URL: GET http://localhost:10101/reservaciones/estado?estado=ESTADO
 
     @GetMapping("/estado")
     public ResponseEntity<List<ReservacionesModel>> getReservasByEstado(@RequestParam EstadoReserva estado) {
-        
+
         List<ReservacionesModel> reservas = reservacionesService.getReservasByEstado(estado);
-        
+
         // Retorna 200 OK con la lista de reservas encontradas (puede estar vacía).
-        return ResponseEntity.ok(reservas); 
+        return ResponseEntity.ok(reservas);
     }
 
-    //Método para obtener reservaciones por usuario y estado
-    //http://localhost:10101/reservaciones/usuario/5/estado?estado=PENDIENTE
+    // Método para obtener reservaciones por usuario y estado
+    // http://localhost:10101/reservaciones/usuario/5/estado?estado=PENDIENTE
     @GetMapping("/usuario/{clienteId}/estado")
     public ResponseEntity<List<ReservacionesModel>> getReservasByUsuarioAndEstado(
-            @PathVariable Long clienteId, 
+            @PathVariable Long clienteId,
             @RequestParam EstadoReserva estado) {
-        
+
         List<ReservacionesModel> reservas = reservacionesService.getReservasByUsuarioAndEstado(clienteId, estado);
-        
+
         // Retorna 200 OK con la lista de reservas encontradas (puede estar vacía).
-        return ResponseEntity.ok(reservas); 
+        return ResponseEntity.ok(reservas);
     }
 
-    //Método para obtener reservaciones por propiedad y estado
-    //http://localhost:10101/reservaciones/propiedad/3/estado?estado=CONFIRMADA
+    // Método para obtener reservaciones por propiedad y estado
+    // http://localhost:10101/reservaciones/propiedad/3/estado?estado=CONFIRMADA
     @GetMapping("/propiedad/{propiedadId}/estado")
     public ResponseEntity<List<ReservacionesModel>> getReservasByPropiedadAndEstado(
-            @PathVariable Long propiedadId, 
+            @PathVariable Long propiedadId,
             @RequestParam EstadoReserva estado) {
-        
+
         List<ReservacionesModel> reservas = reservacionesService.getReservasByPropiedadAndEstado(propiedadId, estado);
-        
-        // Retorna 200 OK con la lista de reservas encontradas (puede estar vacía si la propiedad existe).
-        return ResponseEntity.ok(reservas); 
+
+        // Retorna 200 OK con la lista de reservas encontradas (puede estar vacía si la
+        // propiedad existe).
+        return ResponseEntity.ok(reservas);
     }
-    
-    //Método para obtener reservaciones por usuario y fecha
-    //http://localhost:10101/reservaciones/usuario/5/fecha?fecha=2024-07-15
+
+    // Método para obtener reservaciones por usuario y fecha
+    // http://localhost:10101/reservaciones/usuario/5/fecha?fecha=2024-07-15
     @GetMapping("/usuario/{clienteId}/fecha")
     public ResponseEntity<List<ReservacionesModel>> getReservasByUsuarioAndFecha(
-            @PathVariable Long clienteId, 
+            @PathVariable Long clienteId,
             @RequestParam LocalDate fecha) {
-        
+
         List<ReservacionesModel> reservas = reservacionesService.getReservasByUsuarioAndFecha(clienteId, fecha);
-        
+
         // Retorna 200 OK con la lista de reservas encontradas (puede estar vacía).
-        return ResponseEntity.ok(reservas); 
+        return ResponseEntity.ok(reservas);
     }
 
-    //Metodo para obtener reservaciones por propiedad y fecha
-    //http://localhost:10101/reservaciones/propiedad/3/fecha?fecha=2024-07-15
+    // Metodo para obtener reservaciones por propiedad y fecha
+    // http://localhost:10101/reservaciones/propiedad/3/fecha?fecha=2024-07-15
     @GetMapping("/propiedad/{propiedadId}/fecha")
     public ResponseEntity<List<ReservacionesModel>> getReservasByPropiedadAndFecha(
-            @PathVariable Long propiedadId, 
+            @PathVariable Long propiedadId,
             @RequestParam LocalDate fecha) {
-        
+
         List<ReservacionesModel> reservas = reservacionesService.getReservasByPropiedadAndFecha(propiedadId, fecha);
-        
+
         // Retorna 200 OK con la lista de reservas encontradas (puede estar vacía).
-        return ResponseEntity.ok(reservas); 
+        return ResponseEntity.ok(reservas);
     }
 
-    //Metodo para cancelar todas las reservaciones por usuario
-    //http://localhost:10101/reservaciones/usuario/5/cancelar
+    // Metodo para cancelar todas las reservaciones por usuario
+    // http://localhost:10101/reservaciones/usuario/5/cancelar
     @PutMapping("/usuario/{clienteId}/cancelar")
     public ResponseEntity<List<ReservacionesModel>> cancelarReservasDeUsuario(@PathVariable Long clienteId) {
-        
+
         try {
-            List<ReservacionesModel> reservasCanceladas = 
-                reservacionesService.cancelarTodasLasReservasDeUsuario(clienteId);
-            
+            List<ReservacionesModel> reservasCanceladas = reservacionesService
+                    .cancelarTodasLasReservasDeUsuario(clienteId);
+
             if (reservasCanceladas.isEmpty()) {
                 // Si el usuario existe pero no tiene reservas, retorna OK con lista vacía
-                return ResponseEntity.ok(reservasCanceladas); 
+                return ResponseEntity.ok(reservasCanceladas);
             }
-            
+
             return ResponseEntity.ok(reservasCanceladas); // 200 OK con la lista de reservas canceladas
-            
+
         } catch (RuntimeException e) {
             // Captura la excepción si el usuario no fue encontrado
             if (e.getMessage().contains("Usuario no encontrado")) {
@@ -223,22 +227,23 @@ public class ReservacionesController {
         }
     }
 
-    //Metodo para cancelar todas las reservaciones por propiedad
-    //http://localhost:10101/reservaciones/propiedad/3/cancelar
+    // Metodo para cancelar todas las reservaciones por propiedad
+    // http://localhost:10101/reservaciones/propiedad/3/cancelar
     @PutMapping("/propiedad/{propiedadId}/cancelar")
     public ResponseEntity<List<ReservacionesModel>> cancelarReservasDePropiedad(@PathVariable Long propiedadId) {
-        
+
         try {
-            List<ReservacionesModel> reservasCanceladas = 
-                reservacionesService.cancelarTodasLasReservasDePropiedad(propiedadId);
-            
+            List<ReservacionesModel> reservasCanceladas = reservacionesService
+                    .cancelarTodasLasReservasDePropiedad(propiedadId);
+
             if (reservasCanceladas.isEmpty()) {
-                // Si la propiedad existe pero no tiene reservas activas, retorna OK con lista vacía
-                return ResponseEntity.ok(reservasCanceladas); 
+                // Si la propiedad existe pero no tiene reservas activas, retorna OK con lista
+                // vacía
+                return ResponseEntity.ok(reservasCanceladas);
             }
-            
+
             return ResponseEntity.ok(reservasCanceladas); // 200 OK con la lista de reservas canceladas
-            
+
         } catch (RuntimeException e) {
             // Captura la excepción si la propiedad no fue encontrada
             if (e.getMessage().contains("Propiedad no encontrada")) {
@@ -248,19 +253,19 @@ public class ReservacionesController {
         }
     }
 
-    //Metodo para cancelar todas las reservaciones por fecha
-    //URL: PUT http://localhost:10101/reservaciones/cancelar-por-fecha?fecha=YYYY-MM-DD
+    // Metodo para cancelar todas las reservaciones por fecha
+    // URL: PUT
+    // http://localhost:10101/reservaciones/cancelar-por-fecha?fecha=YYYY-MM-DD
     @PutMapping("/cancelar-por-fecha")
     public ResponseEntity<List<ReservacionesModel>> cancelarReservasPorFecha(@RequestParam LocalDate fecha) {
-        
-        List<ReservacionesModel> reservasCanceladas = 
-             reservacionesService.cancelarReservasPorFecha(fecha);
-        
+
+        List<ReservacionesModel> reservasCanceladas = reservacionesService.cancelarReservasPorFecha(fecha);
+
         if (reservasCanceladas.isEmpty()) {
             // No se encontraron reservas activas para cancelar en esa fecha.
-            return ResponseEntity.ok(reservasCanceladas); 
+            return ResponseEntity.ok(reservasCanceladas);
         }
-        
+
         return ResponseEntity.ok(reservasCanceladas); // 200 OK con la lista de reservas que se cancelaron
     }
 

@@ -14,10 +14,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+/**
+ * Entidad que representa la disponibilidad de una propiedad por fecha.
+ */
 @Entity
 @Table(name = "disponibilidad")
 public class DisponibilidadModel {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_disponibilidad")
@@ -25,19 +28,19 @@ public class DisponibilidadModel {
 
     @ManyToOne
     @JoinColumn(name = "id_propiedad", referencedColumnName = "id_propiedad", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
     private PropiedadesModel propiedad;
 
     @Column(name = "fecha", nullable = false)
-    private LocalDate fecha; 
+    private LocalDate fecha;
 
     @Column(name = "disponible", nullable = false)
-    private Boolean disponible; 
+    private Boolean disponible;
 
     @Column(name = "precio_especial", precision = 10, scale = 2)
     private BigDecimal precioEspecial;
 
-    //Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -77,18 +80,16 @@ public class DisponibilidadModel {
     public void setPrecioEspecial(BigDecimal precioEspecial) {
         this.precioEspecial = precioEspecial;
     }
-    
-    //Constructors
+
+    // Constructors
     public DisponibilidadModel() {
     }
 
-
     public DisponibilidadModel(Long id, PropiedadesModel propiedad, LocalDate fecha, Boolean disponible,
             BigDecimal precioEspecial) {
-        this.propiedad = propiedad;        
+        this.propiedad = propiedad;
         this.fecha = fecha;
         this.disponible = disponible;
         this.precioEspecial = precioEspecial;
     }
-
 }

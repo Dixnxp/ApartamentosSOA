@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import com.example.demo.Models.enums.EstadoReserva;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Column;
@@ -20,23 +21,26 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Entidad que representa una reservación en el sistema.
+ */
 @Entity
 @Table(name = "reservaciones")
 public class ReservacionesModel {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_reservacion")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY) 
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_propiedad", referencedColumnName = "id_propiedad", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-    private PropiedadesModel propiedad; 
+    @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
+    private PropiedadesModel propiedad;
 
-    @ManyToOne(fetch = FetchType.LAZY) 
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_cliente", referencedColumnName = "id_cliente", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
     private UsuariosModel cliente;
 
     @Column(name = "fecha_entrada", nullable = false)
@@ -58,11 +62,11 @@ public class ReservacionesModel {
     @Column(name = "fecha_reservacion", nullable = false, updatable = false)
     private LocalDateTime fechaReservacion;
 
-    @Lob 
+    @Lob
     @Column(name = "notas")
     private String notas;
 
-    @Column(name = "codigo_reserva", length = 50) 
+    @Column(name = "codigo_reserva", length = 50)
     private String codigoReserva;
 
     @Column(name = "fecha_checkin")
@@ -71,19 +75,11 @@ public class ReservacionesModel {
     @Column(name = "fecha_checkout")
     private LocalDateTime fechaCheckout;
 
-    public enum EstadoReserva {
-        PENDIENTE,
-        CONFIRMADA,
-        CANCELADA,
-        COMPLETADA 
-    }
-
     @PrePersist
     protected void onCreate() {
         fechaReservacion = LocalDateTime.now();
         fechaCheckin = LocalDateTime.now();
         fechaCheckout = LocalDateTime.now();
-    
     }
 
     // Getters and Setters
@@ -191,12 +187,10 @@ public class ReservacionesModel {
         this.fechaCheckout = fechaCheckout;
     }
 
-    
-    //Constructors
+    // Constructors
     public ReservacionesModel() {
     }
-    
-    // Constructor con todos los campos excepto el id
+
     public ReservacionesModel(Long id, PropiedadesModel propiedad, UsuariosModel cliente, LocalDate fechaEntrada,
             LocalDate fechaSalida, Integer numeroHuespedes, BigDecimal precioTotal, EstadoReserva estado,
             LocalDateTime fechaReservacion, String notas, String codigoReserva, LocalDateTime fechaCheckin,
@@ -213,5 +207,4 @@ public class ReservacionesModel {
         this.fechaCheckin = fechaCheckin;
         this.fechaCheckout = fechaCheckout;
     }
-    
 }

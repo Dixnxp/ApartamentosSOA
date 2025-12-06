@@ -16,51 +16,44 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Entidad que representa un mensaje entre usuarios del sistema.
+ */
 @Entity
 @Table(name = "mensajes")
 public class MensajesModel {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_mensaje")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-        name = "id_remitente", // Columna FK en la tabla 'mensajes'
-        referencedColumnName = "id_cliente", // PK en la tabla 'usuarios'
-        nullable = false
-    )
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "propiedades", "reservasEnviadas", "reservasRecibidas"})
+    @JoinColumn(name = "id_remitente", referencedColumnName = "id_cliente", nullable = false)
+    @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler", "propiedades", "reservasEnviadas",
+            "reservasRecibidas" })
     private UsuariosModel remitente;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-        name = "id_destinatario", // Columna FK en la tabla 'mensajes'
-        referencedColumnName = "id_cliente", // PK en la tabla 'usuarios'
-        nullable = false
-    )
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "propiedades", "reservasEnviadas", "reservasRecibidas"})
+    @JoinColumn(name = "id_destinatario", referencedColumnName = "id_cliente", nullable = false)
+    @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler", "propiedades", "reservasEnviadas",
+            "reservasRecibidas" })
     private UsuariosModel destinatario;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-        name = "id_reservacion", // Columna FK en la tabla 'mensajes'
-        referencedColumnName = "id_reservacion", // PK en la tabla 'reservaciones'
-        nullable = false
-    )
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JoinColumn(name = "id_reservacion", referencedColumnName = "id_reservacion", nullable = false)
+    @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
     private ReservacionesModel reservacion;
 
     @Column(name = "asunto", length = 255)
     private String asunto;
 
-    @Lob 
+    @Lob
     @Column(name = "contenido")
     private String contenido;
 
     @Column(name = "leido", nullable = false)
-    private Boolean leido = false; // Valor por defecto
+    private Boolean leido = false;
 
     @Column(name = "fecha_envio", nullable = false, updatable = false)
     private LocalDateTime fechaEnvio;
@@ -69,7 +62,6 @@ public class MensajesModel {
     protected void onCreate() {
         fechaEnvio = LocalDateTime.now();
     }
-
 
     // Getters and Setters
     public Long getId() {
@@ -136,16 +128,17 @@ public class MensajesModel {
         this.fechaEnvio = fechaEnvio;
     }
 
-    //Constructor
+    // Constructors
     public MensajesModel() {
     }
 
-    //Constructor with parameters
     public MensajesModel(Long id, UsuariosModel remitente, UsuariosModel destinatario, ReservacionesModel reservacion,
             String asunto, String contenido, Boolean leido, LocalDateTime fechaEnvio) {
+        this.remitente = remitente;
+        this.destinatario = destinatario;
+        this.reservacion = reservacion;
         this.asunto = asunto;
         this.contenido = contenido;
         this.leido = leido;
-    }   
-
+    }
 }

@@ -1,6 +1,5 @@
 package com.example.demo.Models;
 
-
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -16,10 +15,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Entidad que representa las imágenes asociadas a una propiedad.
+ */
 @Entity
 @Table(name = "propiedad_imagenes")
 public class PropiedadImagenesModel {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_imagen")
@@ -27,7 +29,7 @@ public class PropiedadImagenesModel {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_propiedad", referencedColumnName = "id_propiedad", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
     private PropiedadesModel propiedad;
 
     @Column(name = "url_imagen", nullable = false, length = 500)
@@ -96,12 +98,10 @@ public class PropiedadImagenesModel {
         fechaSubida = LocalDateTime.now();
     }
 
-    //Constructors
-
+    // Constructors
     public PropiedadImagenesModel() {
     }
 
-    //Constructor with no id
     public PropiedadImagenesModel(PropiedadesModel propiedad, String urlImagen, Integer orden, Boolean esPrincipal) {
         this.propiedad = propiedad;
         this.urlImagen = urlImagen;

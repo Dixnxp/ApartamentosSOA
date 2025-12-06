@@ -1,8 +1,9 @@
 package com.example.demo.Models;
 
-
 import java.time.LocalDateTime;
 
+import com.example.demo.Models.enums.EstadoPago;
+import com.example.demo.Models.enums.MetodoPago;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Column;
@@ -18,6 +19,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Entidad que representa un pago en el sistema.
+ */
 @Entity
 @Table(name = "pagos")
 public class PagosModel {
@@ -27,9 +31,9 @@ public class PagosModel {
     @Column(name = "id_pago")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY) 
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_reservacion", referencedColumnName = "id_reservacion", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
     private ReservacionesModel reservacion;
 
     @Column(name = "monto", nullable = false)
@@ -55,25 +59,13 @@ public class PagosModel {
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
-    public enum MetodoPago {
-        TARJETA_CREDITO,
-        TARJETA_DEBITO,
-        EFECTIVO,
-    }
-
-    public enum EstadoPago {
-        PENDIENTE,
-        COMPLETADO,
-        FALLIDO,
-    }
-
     @PrePersist
     protected void onCreate() {
         this.fechaCreacion = LocalDateTime.now();
         this.fechaPago = LocalDateTime.now();
     }
 
-    //Getters and Setters
+    // Getters and Setters
     public Long getId() {
         return id;
     }
@@ -146,14 +138,13 @@ public class PagosModel {
         this.fechaCreacion = fechaCreacion;
     }
 
-    //Constructors
+    // Constructors
     public PagosModel() {
     }
 
-    //Constructor with all fields except id and fechaCreacion
-    public PagosModel(ReservacionesModel reservacion, Double monto, MetodoPago metodoPago, 
-        EstadoPago estado, LocalDateTime fechaPago, String referenciaPago, String datosPago, LocalDateTime fechaCreacion) {
-
+    public PagosModel(ReservacionesModel reservacion, Double monto, MetodoPago metodoPago,
+            EstadoPago estado, LocalDateTime fechaPago, String referenciaPago, String datosPago,
+            LocalDateTime fechaCreacion) {
         this.reservacion = reservacion;
         this.monto = monto;
         this.metodoPago = metodoPago;
@@ -163,6 +154,4 @@ public class PagosModel {
         this.datosPago = datosPago;
         this.fechaCreacion = fechaCreacion;
     }
-
 }
-

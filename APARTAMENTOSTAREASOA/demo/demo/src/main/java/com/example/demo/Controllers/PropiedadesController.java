@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.Models.PropiedadesModel;
-import com.example.demo.Models.PropiedadesModel.TipoPropiedad;
+import com.example.demo.Models.enums.TipoPropiedad;
 import com.example.demo.Models.UsuariosModel;
 import com.example.demo.Services.PropiedadesService;
 import com.example.demo.Services.UsuariosService;
@@ -23,35 +23,36 @@ import com.example.demo.Services.UsuariosService;
 @RestController
 @RequestMapping("/propiedades")
 public class PropiedadesController {
-    
+
     @Autowired
     private PropiedadesService propiedadesService;
 
     @Autowired
     private UsuariosService usuariosService;
 
-    //Get all propiedades
+    // Get all propiedades
     @GetMapping()
-    public List<PropiedadesModel> getAllPropiedades(){
+    public List<PropiedadesModel> getAllPropiedades() {
         return propiedadesService.getAllPropiedades();
     }
 
-    //Get propiedad by id
+    // Get propiedad by id
     @GetMapping("/{id}")
-    public ResponseEntity<PropiedadesModel> getPropiedadById(@PathVariable Long id){
+    public ResponseEntity<PropiedadesModel> getPropiedadById(@PathVariable Long id) {
         Optional<PropiedadesModel> propiedad = propiedadesService.getPropiedadById(id);
         return propiedad.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    //Create propiedad
+    // Create propiedad
     @PostMapping
-    public PropiedadesModel createPropiedad(@RequestBody PropiedadesModel propiedad){
+    public PropiedadesModel createPropiedad(@RequestBody PropiedadesModel propiedad) {
         return propiedadesService.savePropiedad(propiedad);
     }
 
-    //Udate propiedad
+    // Udate propiedad
     @PutMapping("/{id}")
-    public ResponseEntity<PropiedadesModel> updatePropiedad(@PathVariable Long id, @RequestBody PropiedadesModel propiedad){
+    public ResponseEntity<PropiedadesModel> updatePropiedad(@PathVariable Long id,
+            @RequestBody PropiedadesModel propiedad) {
         Optional<PropiedadesModel> existingPropiedad = propiedadesService.getPropiedadById(id);
 
         if (existingPropiedad.isPresent()) {
@@ -75,7 +76,6 @@ public class PropiedadesController {
             propiedadToUpdate.setTipo(propiedad.getTipo());
             propiedadToUpdate.setTitulo(propiedad.getTitulo());
 
-
             PropiedadesModel updatedPropiedad = propiedadesService.savePropiedad(propiedadToUpdate);
             return ResponseEntity.ok(updatedPropiedad);
         } else {
@@ -83,9 +83,9 @@ public class PropiedadesController {
         }
     }
 
-    //Delete propiedad
+    // Delete propiedad
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletePropiedad(@PathVariable Long id){
+    public ResponseEntity<Void> deletePropiedad(@PathVariable Long id) {
         Optional<PropiedadesModel> existingPropiedad = propiedadesService.getPropiedadById(id);
         if (existingPropiedad.isPresent()) {
             propiedadesService.deletePropiedad(id);
@@ -101,7 +101,7 @@ public class PropiedadesController {
         try {
             TipoPropiedad tipoEnum = TipoPropiedad.valueOf(tipo.toUpperCase());
             List<PropiedadesModel> propiedades = propiedadesService.getPropiedadesByTipo(tipoEnum);
-            
+
             if (propiedades.isEmpty()) {
                 return ResponseEntity.notFound().build();
             }
@@ -115,19 +115,19 @@ public class PropiedadesController {
     // 2. Endpoint para /api/propiedades/propietario/{propietarioId}
     @GetMapping("/propietario/{propietarioId}")
     public ResponseEntity<List<PropiedadesModel>> getPropiedadesByPropietario(@PathVariable Long propietarioId) {
-        
+
         Optional<UsuariosModel> propietarioOptional = usuariosService.getUsuarioById(propietarioId);
 
         if (propietarioOptional.isEmpty()) {
             return ResponseEntity.notFound().build(); // Propietario no encontrado
         }
-        
+
         UsuariosModel propietario = propietarioOptional.get();
         List<PropiedadesModel> propiedades = propiedadesService.getPropiedadesByPropietario(propietario);
 
         if (propiedades.isEmpty()) {
             // Retorna OK, pero lista vacía, o NotFound si prefieres
-            return ResponseEntity.ok(propiedades); 
+            return ResponseEntity.ok(propiedades);
         }
 
         return ResponseEntity.ok(propiedades);

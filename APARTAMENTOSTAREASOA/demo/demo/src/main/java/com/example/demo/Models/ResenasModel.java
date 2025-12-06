@@ -16,18 +16,21 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Entidad que representa una reseña de una reservación.
+ */
 @Entity
 @Table(name = "reseñas")
 public class ResenasModel {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_reseña")
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY) 
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_reservacion", referencedColumnName = "id_reservacion", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    @JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
     private ReservacionesModel reservacion;
 
     @Column(name = "calificacion_limpieza")
@@ -42,14 +45,14 @@ public class ResenasModel {
     @Column(name = "calificacion_general", nullable = false)
     private Integer calificacionGeneral;
 
-    @Lob 
+    @Lob
     @Column(name = "comentario")
     private String comentario;
 
     @Column(name = "fecha_resena", nullable = false, updatable = false)
     private LocalDateTime fechaResena;
 
-    @Lob 
+    @Lob
     @Column(name = "respuesta_propietario")
     private String respuestaPropietario;
 
@@ -143,14 +146,14 @@ public class ResenasModel {
         this.fechaRespuesta = fechaRespuesta;
     }
 
-    //Constructor vacío
+    // Constructors
     public ResenasModel() {
     }
 
-    //Constructor con parámetros
     public ResenasModel(ReservacionesModel reservacion, Integer calificacionLimpieza, Integer calificacionUbicacion,
             Integer calificacionComunicacion, Integer calificacionGeneral, String comentario,
             String respuestaPropietario) {
+        this.reservacion = reservacion;
         this.calificacionLimpieza = calificacionLimpieza;
         this.calificacionUbicacion = calificacionUbicacion;
         this.calificacionComunicacion = calificacionComunicacion;
@@ -158,5 +161,4 @@ public class ResenasModel {
         this.comentario = comentario;
         this.respuestaPropietario = respuestaPropietario;
     }
-
 }
